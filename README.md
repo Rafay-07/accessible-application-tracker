@@ -34,7 +34,7 @@ Open `index.html` in any browser. No build step or server is needed.
 | 4.1.2 Name, role, value | Row controls have specific labels, such as "Delete Softchoice Data Analyst Co-op" |
 | 4.1.3 Status messages | An `aria-live` region announces additions, deletions, and filter results |
 
-## Run the accessibility test
+## Run the tests
 
 ```bash
 npm install
@@ -42,4 +42,7 @@ npx playwright install chromium
 npm test
 ```
 
-The script adds sample data, runs axe-core against WCAG 2.0 A and AA rules, and lists any violations.
+`npm test` runs two scripts:
+
+- `tests/a11y-test.js` adds sample data, runs axe-core against WCAG 2.0 A and AA rules, and lists any violations.
+- `tests/functional-test.js` checks validation, adding, deadline sorting, search, status filter, status change, persistence across reloads, and delete focus handling.

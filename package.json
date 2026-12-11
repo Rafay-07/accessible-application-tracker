@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Co-op application tracker built to meet WCAG 2.0 Level AA (AODA)",
   "scripts": {
-    "test": "node tests/a11y-test.js"
+    "test": "node tests/a11y-test.js && node tests/functional-test.js"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",
