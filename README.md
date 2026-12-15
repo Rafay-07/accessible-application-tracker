@@ -45,4 +45,4 @@ npm test
 `npm test` runs two scripts:
 
 - `tests/a11y-test.js` adds sample data, runs axe-core against WCAG 2.0 A and AA rules, and lists any violations.
-- `tests/functional-test.js` checks validation, adding, deadline sorting, search, status filter, status change, persistence across reloads, and delete focus handling.
+- `tests/functional-test.js` checks validation, adding, deadline sorting (applications with no deadline go last), search, status filter, status change, persistence across reloads, and delete focus handling.

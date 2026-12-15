@@ -35,6 +35,13 @@ const rowCount = page => page.locator('#app-rows tr').count();
   assert.strictEqual(await page.locator('#app-rows tr').first().locator('td').first().textContent(), 'Alpha Inc');
   assert.ok((await page.textContent('#summary')).includes('Showing 2 of 2'));
 
+  // An application with no deadline is listed last.
+  await add(page, 'Gamma Ltd', 'Intern', '');
+  assert.strictEqual(await rowCount(page), 3);
+  assert.strictEqual(await page.locator('#app-rows tr').last().locator('td').first().textContent(), 'Gamma Ltd');
+  await page.click('button[aria-label="Delete Gamma Ltd Intern"]');
+  assert.strictEqual(await rowCount(page), 2);
+
   // Search narrows the list by company or role.
   await page.fill('#search', 'beta');
   assert.strictEqual(await rowCount(page), 1);
