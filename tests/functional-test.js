@@ -57,6 +57,13 @@ const rowCount = page => page.locator('#app-rows tr').count();
   await page.reload();
   assert.strictEqual(await rowCount(page), 2);
 
+  // Text typed into the form is shown as text, never parsed as HTML.
+  await add(page, '<b>Bold</b> Co', 'Dev <i>role</i>', '2027-01-01');
+  assert.strictEqual(await page.locator('#app-rows b, #app-rows i').count(), 0);
+  assert.strictEqual(await page.locator('#app-rows tr').last().locator('td').first().textContent(), '<b>Bold</b> Co');
+  await page.click('button[aria-label="Delete <b>Bold</b> Co Dev <i>role</i>"]');
+  assert.strictEqual(await rowCount(page), 2);
+
   // Delete removes the row and sends focus to the status filter.
   await page.click('button[aria-label="Delete Alpha Inc Developer"]');
   assert.strictEqual(await rowCount(page), 1);
