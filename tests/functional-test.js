@@ -64,6 +64,29 @@ const rowCount = page => page.locator('#app-rows tr').count();
   await page.click('button[aria-label="Delete <b>Bold</b> Co Dev <i>role</i>"]');
   assert.strictEqual(await rowCount(page), 2);
 
+  // Whitespace-only input counts as empty, and the errors clear once valid values are added.
+  await page.fill('#company', '   ');
+  await page.fill('#role', '   ');
+  await page.click('button[type=submit]');
+  assert.strictEqual(await rowCount(page), 2);
+  assert.strictEqual(await page.getAttribute('#company', 'aria-invalid'), 'true');
+  await add(page, 'Delta Co', 'Tester', '2027-02-01');
+  assert.strictEqual(await page.getAttribute('#company', 'aria-invalid'), 'false');
+  assert.strictEqual(await page.locator('#company-error').isHidden(), true);
+  await page.click('button[aria-label="Delete Delta Co Tester"]');
+
+  // Changing a status is announced in the live region.
+  await page.locator('#app-rows tr').first().locator('select').selectOption('Offer');
+  assert.ok((await page.textContent('#summary')).includes('status changed to Offer'));
+
+  // Damaged saved data does not break the page: it starts with an empty list.
+  await page.evaluate(() => localStorage.setItem('coopApplications', '{not json'));
+  await page.reload();
+  assert.strictEqual(await rowCount(page), 0);
+  await add(page, 'Alpha Inc', 'Developer', '2026-11-01');
+  assert.strictEqual(await rowCount(page), 1);
+  await add(page, 'Gamma Ltd', 'Intern', '');
+
   // Delete removes the row and sends focus to the status filter.
   await page.click('button[aria-label="Delete Alpha Inc Developer"]');
   assert.strictEqual(await rowCount(page), 1);
