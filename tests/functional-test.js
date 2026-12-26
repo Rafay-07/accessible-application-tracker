@@ -87,10 +87,25 @@ const rowCount = page => page.locator('#app-rows tr').count();
   assert.strictEqual(await rowCount(page), 1);
   await add(page, 'Gamma Ltd', 'Intern', '');
 
+  // Search matches the role as well as the company, ignores case, and combines with the status filter.
+  await page.fill('#search', 'INTERN');
+  assert.strictEqual(await rowCount(page), 1);
+  assert.strictEqual(await page.locator('#app-rows tr').first().locator('td').first().textContent(), 'Gamma Ltd');
+  await page.fill('#search', 'zzz');
+  assert.strictEqual(await rowCount(page), 0);
+  assert.ok((await page.textContent('#summary')).includes('Showing 0 of 2'));
+  await page.fill('#search', 'gamma');
+  await page.selectOption('#filter-status', 'Offer');
+  assert.strictEqual(await rowCount(page), 0);
+  await page.selectOption('#filter-status', 'All');
+  await page.fill('#search', '');
+  assert.strictEqual(await rowCount(page), 2);
+
   // Delete removes the row and sends focus to the status filter.
   await page.click('button[aria-label="Delete Alpha Inc Developer"]');
   assert.strictEqual(await rowCount(page), 1);
   assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'filter-status');
+  assert.ok((await page.textContent('#summary')).includes('Deleted Alpha Inc.'));
 
   console.log('Functional tests passed');
   await browser.close();
